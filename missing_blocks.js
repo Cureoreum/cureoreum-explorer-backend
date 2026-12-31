@@ -72,14 +72,11 @@ async function getMissingBlocks(startHeight, endHeight) {
 
 // Example usage:
 async function main() {
-    let max = 1188063;
-    const missing = await getMissingBlocks(1, max);
+    let max = 1263602;
+    const missing = await getMissingBlocks(1188063, max);
     console.log(`Missing blocks in range 1-${max}:`, missing);
     process.exit(0)
 }
-
-// Uncomment the line below to run the example
-// main();
 
 module.exports = {
     checkBlockExists,
@@ -88,4 +85,4 @@ module.exports = {
     getMissingBlocks
 };
 
-main();
+//main();

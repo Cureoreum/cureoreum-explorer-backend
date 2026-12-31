@@ -408,6 +408,26 @@ const getAddressBalanceAtHeight = async (req, res) => {
 
 const cache = {};
 
+// GET /api/address/:address/stakes
+// Staking summary for an address: total CURE earned from staking, number of
+// PoS blocks won, and the most recent stake wins. Optional ?limit= (0-500,
+// default 20) controls how many recent_stakes are returned.
+const { getStakingSummary } = require("./staking.js");
+const getAddressStakes = async (req, res) => {
+    try {
+        const { address } = req.params;
+        if (!address) return sendJson(res, { error: "Address is required" });
+        let limit = parseInt(req.query.limit, 10);
+        if (Number.isNaN(limit)) limit = 20;
+        if (limit < 0) limit = 0;
+        if (limit > 500) limit = 500;
+        sendJson(res, await getStakingSummary(address, limit));
+    } catch (err) {
+        console.error("Stakes query error:", err);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
 app.get("/api/address/:address/balance/:height", getAddressBalanceAtHeight);
 // Register routes
 app.get("/api/block/:height", getBlockByHeight);
@@ -422,6 +442,7 @@ app.get("/api/blocks/height", getExplorerHeight);
 app.get("/api/richlist", getRichList);
 app.get("/api/supply", getSupply);
 app.get("/api/address/:address/txs/count", getAddressTxCount);
+app.get("/api/address/:address/stakes", getAddressStakes);
 
 // Start server
 const PORT = process.env.PORT || 3001;
